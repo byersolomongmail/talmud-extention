@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Talmud Study Extension",
+  "version": "4.2",
+  "description": "A browser extension for studying Talmud with draggable viewers and resources.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.sefaria.org/",
+    "https://beta.hebrewbooks.org/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://beta.hebrewbooks.org/reader/*"
+      ],
+      "js": [
+        "hb-reader-tracker.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "action": {},
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "index.html",
+        "*.json",
+        "*.css",
+        "*.js",
+        "audio/*.mp3"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

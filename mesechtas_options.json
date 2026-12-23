@@ -1,0 +1,446 @@
+[
+    {
+        "attributes": {
+            "english": "Berakhot",
+            "hbbook": "36083",
+            "pages": "64",
+            "value": "1",
+            "selected": false,
+            "exceptions": "6B 5A 22A 32A 33B 56A 56B 57A 60A",
+            "mercava": "1695"
+        },
+        "text": "ברכות"
+    },
+    {
+        "attributes": {
+            "english": "Shabbat",
+            "hbbook": "36104",
+            "pages": "157",
+            "value": "2",
+            "selected": false,
+            "exceptions": "30A 30B 33A 62B 109b 108b 140A 151B 152A",
+            "mercava": "2180"
+        },
+        "text": "שבת"
+    },
+    {
+        "attributes": {
+            "english": "Eruvin",
+            "hbbook": "36087",
+            "pages": "105",
+            "value": "3",
+            "selected": true,
+            "exceptions": "54A",
+            "mercava": "3419"
+        },
+        "text": "עירובין"
+    },
+    {
+        "attributes": {
+            "english": "Pesachim",
+            "hbbook": "36101",
+            "pages": "121",
+            "value": "4",
+            "selected": false,
+            "exceptions": "57B 68A 98B 110B 112B",
+            "mercava": "4246"
+        },
+        "text": "פסחים"
+    },
+    {
+        "attributes": {
+            "english": "Jerusalem_Talmud_Shekalim",
+            "hbbook": "36105",
+            "pages": "22",
+            "value": "5",
+            "selected": false,
+            "exceptions": "9AD",
+            "mercava": "22746"
+        },
+        "text": "שקלים"
+    },
+    {
+        "attributes": {
+            "english": "Yoma",
+            "hbbook": "36112",
+            "pages": "88",
+            "value": "6",
+            "selected": false,
+            "exceptions": "28B 38A 56A 58B 72B 75A 75B 83B 86B 87A",
+            "mercava": "5199"
+        },
+        "text": "יומא"
+    },
+    {
+        "attributes": {
+            "english": "Sukkah",
+            "hbbook": "36108",
+            "pages": "56",
+            "value": "7",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "5883"
+        },
+        "text": "סוכה"
+    },
+    {
+        "attributes": {
+            "english": "Beitza",
+            "hbbook": "36082",
+            "pages": "40",
+            "value": "8",
+            "selected": false,
+            "exceptions": "26B 28A 29A",
+            "mercava": "6323"
+        },
+        "text": "ביצה"
+    },
+    {
+        "attributes": {
+            "english": "Rosh_Hashanah",
+            "hbbook": "36102",
+            "pages": "35",
+            "value": "9",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "6631"
+        },
+        "text": "ראש השנה"
+    },
+    {
+        "attributes": {
+            "english": "Taanit",
+            "hbbook": "36109",
+            "pages": "31",
+            "value": "10",
+            "selected": false,
+            "exceptions": "23A 23B 24B 25B",
+            "mercava": "6899"
+        },
+        "text": "תענית"
+    },
+    {
+        "attributes": {
+            "english": "Megillah",
+            "hbbook": "36094",
+            "pages": "32",
+            "value": "11",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "7133"
+        },
+        "text": "מגילה"
+    },
+    {
+        "attributes": {
+            "english": "Moed_Katan",
+            "hbbook": "36097",
+            "pages": "29",
+            "value": "12",
+            "selected": false,
+            "exceptions": "16B",
+            "mercava": "7379"
+        },
+        "text": "מועד קטן"
+    },
+    {
+        "attributes": {
+            "english": "Chagigah",
+            "hbbook": "36084",
+            "pages": "27",
+            "value": "13",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "7597"
+        },
+        "text": "חגיגה"
+    },
+    {
+        "attributes": {
+            "english": "Yevamot",
+            "hbbook": "36111",
+            "pages": "122",
+            "value": "14",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "7801"
+        },
+        "text": "יבמות"
+    },
+    {
+        "attributes": {
+            "english": "Ketubot",
+            "hbbook": "36091",
+            "pages": "112",
+            "value": "15",
+            "selected": false,
+            "exceptions": "77B",
+            "mercava": "8769"
+        },
+        "text": "כתובות"
+    },
+    {
+        "attributes": {
+            "english": "Nedarim",
+            "hbbook": "36098",
+            "pages": "91",
+            "value": "16",
+            "selected": false,
+            "exceptions": "20A 20B 22A 23A 32A 40B 70A 70B 71A 71B 72A 72B 73A 73B 74A 74B 75A 75B 76A 76B 77A 77B 78A 78B",
+            "mercava": "9656"
+        },
+        "text": "נדרים"
+    },
+    {
+        "attributes": {
+            "english": "Nazir",
+            "hbbook": "36100",
+            "pages": "66",
+            "value": "17",
+            "selected": false,
+            "exceptions": "33B",
+            "mercava": "10352"
+        },
+        "text": "נזיר"
+    },
+    {
+        "attributes": {
+            "english": "Sotah",
+            "hbbook": "36107",
+            "pages": "49",
+            "value": "18",
+            "selected": false,
+            "exceptions": "29B 43A 43B 44A 44B 45A 45B 46A 46B 47A 47B 48A 48B 49A",
+            "mercava": "10352"
+        },
+        "text": "סוטה"
+    },
+    {
+        "attributes": {
+            "english": "Gittin",
+            "hbbook": "36088",
+            "pages": "90",
+            "value": "19",
+            "selected": false,
+            "exceptions": "57A 68B 76B",
+            "mercava": "11240"
+        },
+        "text": "גיטין"
+    },
+    {
+        "attributes": {
+            "english": "Kiddushin",
+            "hbbook": "36092",
+            "pages": "82",
+            "value": "20",
+            "selected": false,
+            "exceptions": "70A",
+            "mercava": "11949"
+        },
+        "text": "קידושין"
+    },
+    {
+        "attributes": {
+            "english": "Bava_Kamma",
+            "hbbook": "36079",
+            "pages": "119",
+            "value": "21",
+            "selected": false,
+            "exceptions": "71A 119A",
+            "mercava": "12595"
+        },
+        "text": "בבא קמא"
+    },
+    {
+        "attributes": {
+            "english": "Bava_Metzia",
+            "hbbook": "36080",
+            "pages": "119",
+            "value": "22",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "13536"
+        },
+        "text": "בבא מציעא"
+    },
+    {
+        "attributes": {
+            "english": "Bava_Batra",
+            "hbbook": "36078",
+            "pages": "176",
+            "value": "23",
+            "selected": false,
+            "exceptions": "16A 91B 104B 133A 137A",
+            "mercava": "14478"
+        },
+        "text": "בבא בתרא"
+    },
+    {
+        "attributes": {
+            "english": "Sanhedrin",
+            "hbbook": "36103",
+            "pages": "113",
+            "value": "24",
+            "selected": false,
+            "exceptions": "39B 44B 69B 90A 90B 91B 92A 92B 93A 93B 94A 94B 95A 95B 96A 96B 97A 97B 98A 98B 99A 99B 100A 100B 101A 101B 102A 102B 103A 103B 104A 104B 105A 105B 106A 106B 107A 107B 108A 108B 109A 109B 110A 110B2 111A 111B 112A 112B 113A",
+            "mercava": "15871"
+        },
+        "text": "סנהדרין"
+    },
+    {
+        "attributes": {
+            "english": "Makkot",
+            "hbbook": "36093",
+            "pages": "24",
+            "value": "25",
+            "selected": false,
+            "exceptions": "10A 11A 24A",
+            "mercava": "16716"
+        },
+        "text": "מכות"
+    },
+    {
+        "attributes": {
+            "english": "Shevuot",
+            "hbbook": "36106",
+            "pages": "49",
+            "value": "26",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "16896"
+        },
+        "text": "שבועות"
+    },
+    {
+        "attributes": {
+            "english": "Avodah_Zarah",
+            "hbbook": "36077",
+            "pages": "76",
+            "value": "27",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "17280"
+        },
+        "text": "עבודה זרה"
+    },
+    {
+        "attributes": {
+            "english": "Horayot",
+            "hbbook": "36089",
+            "pages": "14",
+            "value": "28",
+            "selected": false,
+            "exceptions": "2A 2B 3A 3B 4A 4B 5A 5B 6A 6B 7A 7B 8A 8B 9A 9B 10A 10B 11A 11B 12A 12B 13A 13B",
+            "mercava": "17880"
+        },
+        "text": "הוריות"
+    },
+    {
+        "attributes": {
+            "english": "Zevachim",
+            "hbbook": "36113",
+            "pages": "120",
+            "value": "29",
+            "selected": false,
+            "exceptions": "51B 118B",
+            "mercava": "17955"
+        },
+        "text": "זבחים"
+    },
+    {
+        "attributes": {
+            "english": "Menachot",
+            "hbbook": "36096",
+            "pages": "110",
+            "value": "30",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "18903"
+        },
+        "text": "מנחות"
+    },
+    {
+        "attributes": {
+            "english": "Chullin",
+            "hbbook": "36085",
+            "pages": "142",
+            "value": "31",
+            "selected": false,
+            "exceptions": "138A",
+            "mercava": "19773"
+        },
+        "text": "חולין"
+    },
+    {
+        "attributes": {
+            "english": "Bekhorot",
+            "hbbook": "36081",
+            "pages": "61",
+            "value": "32",
+            "selected": false,
+            "exceptions": "59B",
+            "mercava": "20895"
+        },
+        "text": "בכורות"
+    },
+    {
+        "attributes": {
+            "english": "Arakhin",
+            "hbbook": "36086",
+            "pages": "34",
+            "value": "33",
+            "selected": false,
+            "exceptions": "33B",
+            "mercava": "21370"
+        },
+        "text": "ערכין"
+    },
+    {
+        "attributes": {
+            "english": "Temurah",
+            "hbbook": "36110",
+            "pages": "34",
+            "value": "34",
+            "selected": false,
+            "exceptions": "16A",
+            "mercava": "21629"
+        },
+        "text": "תמורה"
+    },
+    {
+        "attributes": {
+            "english": "Keritot",
+            "hbbook": "36090",
+            "pages": "28",
+            "value": "35",
+            "selected": false,
+            "exceptions": "26A 26B 27A 27B 28A",
+            "mercava": "21888"
+        },
+        "text": "כריתות"
+    },
+    {
+        "attributes": {
+            "english": "Meilah",
+            "hbbook": "36095",
+            "pages": "22",
+            "value": "36",
+            "selected": false,
+            "exceptions": "",
+            "mercava": "22099"
+        },
+        "text": "מעילה"
+    },
+    {
+        "attributes": {
+            "english": "Niddah",
+            "hbbook": "36099",
+            "pages": "73",
+            "value": "37",
+            "selected": false,
+            "exceptions": "31A",
+            "mercava": "1123"
+        },
+        "text": "נידה"
+    }
+]

@@ -1,0 +1,165 @@
+<html>
+
+<head>
+    <script src="jquery.min.js" defer></script>
+    <script src="./interact.js" defer></script>
+    <script src="./safe-html.js" defer></script>
+    <script src="./content.js" defer></script>
+  
+    <script src="./studyMusicPlayer.js" defer></script>
+    <script src="chumash-button.js" defer></script>
+    <script src="mishnaberura-button.js" defer></script>
+    <script src="shulchan-aruch-button.js" defer></script>
+    <script src="korbanos-button.js" defer></script>
+    <script src="./pdf-lib.min.js" defer></script>
+    <script src="./print-dafim.js" defer></script>
+    <script src="mussar-button.js" defer></script>
+    <script src="whatsinaword-button.js" defer></script>
+    <script src="./offline-manager.js" defer></script>
+    <script src="./offline-ui.js" defer></script>
+</head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="styles.css">
+
+<body>
+    <div id="sidebar" class="sidebar"><button id="toggleSidebar">☰</button>
+        <ul id="mainMenu">
+            <li class="menu-item expandable-menu-item" id="mesechtasMenu">Mesechtas<ul class="submenu"
+                    id="mesechtasSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="dafimMenu">Dafim<ul class="submenu" id="dafimSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="mefarshimMenu">Mefarshim<ul class="submenu"
+                    id="mefarshimSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="mercavaMenu">Mercava<ul class="submenu" id="mercavaSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="hbSelectMenu">Hebrew Books<ul class="submenu"
+                    id="hbSelectSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="otzarMefarshimMenu">Otzar Mefarshim<ul class="submenu"
+                    id="otzarMefarshimSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="torahanytimeMenu">Torah Anytime<ul class="submenu"
+                    id="torahanytimeSub"></ul>
+            </li>
+            <li class="menu-item expandable-menu-item" id="historyMenu">History<ul class="submenu" id="historySub"></ul>
+            </li>
+        </ul>
+        <button id="showMusicBtn">Toggle Music</button><button id="settings"
+            style="background: none; font-size: medium;">settings</button>
+       <settings class="toggle2">
+            <h3>⚙️️ Settings</h3>
+
+            <!-- Display Options -->
+            <div class="settings-section">
+                <div class="settings-section-title">General Display</div>
+                <div class="setting-row">
+                    <input checked="true" id="iframe" name="window" type="radio" value="Iframe" />
+                    <label for="iframe">Open Mefarshim in Viewer</label>
+                </div>
+                <div class="setting-row">
+                    <input id="newWindow" name="window" type="radio" value="newWindow" />
+                    <label for="newWindow">Open Mefarshim in New Tab</label>
+                </div>
+                <div class="setting-row">
+                    <input id="hbWindow" name="hbWindow" type="checkbox" value="newWindow" />
+                    <label for="hbWindow">Open Hebrew Books in New Tab</label>
+                </div>
+                <div class="setting-row">
+                    <input checked="true" id="Cookies" name="save" type="checkbox" value="cookie" />
+                    <label for="Cookies">Use Cookies to Save</label>
+                </div>
+            </div>
+
+            <!-- Sidebar Menu Controls -->
+            <div class="settings-section">
+                <div class="settings-section-title">Sidebar Menu Controls</div>
+                <div class="setting-row">
+                    <label for="fontSizeInput">Menu Font Size (px):</label>
+                    <input type="number" id="fontSizeInput" value="14" min="8" max="32">
+                </div>
+                <div class="setting-row">
+                    <label for="lineHeightInput">Menu Line Height:</label>
+                    <input type="number" id="lineHeightInput" value="1.2" step="0.1" min="0.8" max="3.0">
+                </div>
+            </div>
+
+            <!-- Mussar Font Controls -->
+            <div class="settings-section">
+                <div class="settings-section-title">Mussar (.mussar-he / .mussar-en)</div>
+                <div class="setting-row">
+                    <label for="mussarHeFontSizeInput">Hebrew Font Size (px):</label>
+                    <input type="number" id="mussarHeFontSizeInput" value="18" min="8" max="48">
+                </div>
+                <div class="setting-row">
+                    <label for="mussarEnFontSizeInput">English Font Size (px):</label>
+                    <input type="number" id="mussarEnFontSizeInput" value="15" min="8" max="48">
+                </div>
+            </div>
+
+            <!-- Chumash Font Controls -->
+            <div class="settings-section">
+                <div class="settings-section-title">Chumash (.hebrew-col / .english-col)</div>
+                <div class="setting-row">
+                    <label for="chumashHeFontSizeInput">Hebrew Column (px):</label>
+                    <input type="number" id="chumashHeFontSizeInput" value="18" min="8" max="48">
+                </div>
+                <div class="setting-row">
+                    <label for="chumashEnFontSizeInput">English Column (px):</label>
+                    <input type="number" id="chumashEnFontSizeInput" value="15" min="8" max="48">
+                </div>
+            </div>
+
+            <!-- Offline Viewer Controls -->
+            <div class="settings-section">
+                <div class="settings-section-title">Offline Viewer (.he-text / .en-text)</div>
+                <div class="setting-row">
+                    <label for="offlineHeFontSizeInput">Hebrew Text (px):</label>
+                    <input type="number" id="offlineHeFontSizeInput" value="17" min="8" max="48">
+                </div>
+                <div class="setting-row">
+                    <label for="offlineEnFontSizeInput">English Text (px):</label>
+                    <input type="number" id="offlineEnFontSizeInput" value="13" min="8" max="48">
+                </div>
+            </div>
+
+            <!-- Additional Controls -->
+            <div class="settings-section">
+                <div style="display:none;">
+                    <input checked="true" type="checkbox" id="lockTop" name="lock" />
+                    <label for="lockTop">lock the top bar</label>
+                </div>
+                <button id="overlay">Add Overlay Filter</button>
+            </div>
+        </settings>
+        <div><input type="text" id="wordInput" placeholder="Enter a word for dicionary" style="height:35px;"><button
+                id="lookupBtn" style="height: 35px;">🔍</button><button id="toggleKeyboardBtn"
+                style="height: 35px;">⌨</button></div><button id="nextPage"
+            style="height:28px;font-size: 14px;margin:5px;"><u>
+                << </u></button><button id="lastPage" style="height:28px;font-size: 14px;margin:5px;"><u>>></u></button>
+    </div>
+    <div style="display:none;"><select id="cpMstr_ddlMesechtas" name="ctl00$cpMstr$ddlMesechtas"></select><select
+            id="cpMstr_ddlDafim" name="ctl00$cpMstr$ddlDafim"></select><select id="mefarshim"></select><select
+            id="mercava" style="width: 130px;">
+            <option value="0">Mercava</option>
+            <option value="1">Open This Mesechta</option>
+            <option value="2">Open This Daf</option>
+        </select><select id="hbSelect" style="width: 250px;"></select><select id="otzarMefarshim" style="width: 300;">
+            <option value="0">Otzar.Tablet mefarshim-limited use</option>
+        </select><select id="torahanytime" style="width:100px;"></select></div>
+    <div id="lightbox" style="display: none;">
+        <div id="lightbox-overlay"></div>
+        <div id="lightbox-dialog"><button id="lightbox-close">X</button>
+            <div id="lightbox-content"></div>
+        </div>
+    </div><iframe frameborder="0" scrolling="no"
+        src="https://beta.hebrewbooks.org/pagefeed/hebrewbooks_org_36087_111.pdf#toolbar=1&amp;navpanes=0&amp;statusbar=0&amp;view=fith"
+        style="cursor: pointer !important;height:100%;width:calc(100% - 250px);border:none;margin:none;margin-left:250px;"
+        type="application/pdf"></iframe>
+    <form class="maximized2 toggle" id="hbform"
+        style="position:absolute;top: 0px;margin-left: auto;margin-right: auto;width:50%;background-color:black;color: white;">
+    </form>
+    <div class="scrollmenu" id="minimized"></div>
+
+</html>
