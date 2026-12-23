@@ -1,8 +1,8 @@
 /*
  * Renders text from remote APIs (Sefaria / parsha API) without ever assigning it to innerHTML.
  *
- * The markup is parsed with DOMParser into an inert document (no scripts run, nothing is loaded),
- * then rebuilt node by node. Only the formatting tags listed below are recreated, and no attribute
+ * DOMParser produces a detached document. Its nodes are never attached to the live page;
+ * the renderer builds fresh nodes. Only the formatting tags listed below are recreated, and no attribute
  * is copied except dir, lang and links that point to sefaria.org.
  */
 (function () {
@@ -60,10 +60,48 @@
         });
     }
 
-    window.safeFragment = function (html) {
+    function safeFragment(html) {
         const parsed = new DOMParser().parseFromString(String(html ?? ""), "text/html");
         const fragment = document.createDocumentFragment();
         copyChildren(parsed.body, fragment);
         return fragment;
+    }
+
+    window.safeFragment = safeFragment;
+
+    // Read both freshly downloaded and older IndexedDB records through the same renderer.
+    window.renderCachedSefariaText = function (data, { classes, title, emptyMessage }) {
+        const makeDiv = (className, text, dir) => {
+            const element = document.createElement("div");
+            if (className) element.className = className;
+            if (text != null) element.textContent = text;
+            if (dir) element.dir = dir;
+            return element;
+        };
+        const segments = (value) => Array.isArray(value) ? value.flat(Infinity) : [value];
+        const hebrew = segments(data.he);
+        const english = segments(data.text);
+        const view = makeDiv(classes.view, null, "rtl");
+        view.append(makeDiv(classes.title, typeof title === "string" ? title : ""));
+        let hasText = false;
+
+        for (let i = 0; i < Math.max(hebrew.length, english.length); i++) {
+            const row = makeDiv(classes.row);
+            for (const [text, className, dir] of [
+                [hebrew[i], classes.hebrew, "rtl"],
+                [english[i], classes.english, "ltr"],
+            ]) {
+                if (typeof text !== "string" || !text.trim()) continue;
+                const column = makeDiv(className, null, dir);
+                column.append(safeFragment(text));
+                row.append(column);
+            }
+            if (row.hasChildNodes()) {
+                view.append(row);
+                hasText = true;
+            }
+        }
+        if (!hasText) view.append(makeDiv(classes.empty || classes.row, emptyMessage));
+        return view;
     };
 })();

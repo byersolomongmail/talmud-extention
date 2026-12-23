@@ -746,53 +746,85 @@ function computeAdjacentDaf(t, e) {
         a = parseInt(t, 10);
     return "next" === e ? ("a" === n ? a + "b" : a + 1 + "a") : "a" === n ? a - 1 + "b" : a + "a";
 }
-function switchFrameToOnline(t) {
-    const e = $("#" + t),
-        n = e.attr("data-sefaria-name"),
-        a = e.attr("data-mesechta"),
-        o = e.attr("data-daf"),
-        i = e.attr("data-commentary") || "";
-    if (!n || !a || !o) return void e.remove();
-    let r = `https://www.sefaria.org/${window.TalmudOfflineManager.buildSefariaRef(n, a, o)}`;
-    "English" === i && (r = r.replace("?lang=he", "?lang=bi")),
-        e.removeClass("offline"),
-        e.find(".offline-frame-title").text(`📖 ${i} — ${a} ${o}`),
-        e
-            .find(".offline-frame-body")
-            .css({ padding: "0", overflow: "hidden", height: "calc(100% - 44px)" })
-            .html(
-                `<div style="overflow:hidden;height:100%;"><iframe style="width:100%;margin-top:-65px;height:calc(100% + 65px);border:none;" src="${r}"></iframe></div>`
-            );
+function sefariaFrameUrl(sefariaName, tractate, daf, commentary) {
+    const ref = window.TalmudOfflineManager.buildSefariaRef(sefariaName, tractate, daf);
+    const url = new URL(`https://www.sefaria.org/${ref}`);
+    url.searchParams.set("lang", commentary === "English" ? "bi" : "he");
+    return url.href;
 }
-function navigateOnlineFrame(t, e) {
-    const n = $("#" + t),
-        a = n.attr("data-sefaria-name"),
-        o = n.attr("data-mesechta"),
-        i = n.attr("data-commentary") || "",
-        r = computeAdjacentDaf(n.attr("data-daf"), e);
-    if (parseInt(r, 10) < 2) return;
-    n.attr("data-daf", r);
-    let s = `https://www.sefaria.org/${window.TalmudOfflineManager.buildSefariaRef(a, o, r)}`;
-    "English" === i && (s = s.replace("?lang=he", "?lang=bi")),
-        n.find(".offline-frame-title").text(`📖 ${i} — ${o} ${r}`),
-        n.find(".offline-frame-body iframe").attr("src", s);
+function switchFrameToOnline(frameId) {
+    const frame = document.getElementById(frameId);
+    if (!frame) return;
+    const { sefariaName, mesechta, daf, commentary } = frame.dataset;
+    if (!sefariaName || !mesechta || !daf) return frame.remove();
+    const mount = document.createElement("div");
+    mount.style.cssText = "overflow:hidden;height:100%;";
+    const iframe = document.createElement("iframe");
+    iframe.style.cssText = "width:100%;margin-top:-65px;height:calc(100% + 65px);border:none;";
+    iframe.src = sefariaFrameUrl(sefariaName, mesechta, daf, commentary);
+    mount.append(iframe);
+    frame.classList.remove("offline");
+    frame.querySelector(".offline-frame-title").textContent = `📖 ${commentary} — ${mesechta} ${daf}`;
+    const body = frame.querySelector(".offline-frame-body");
+    body.style.overflow = "hidden";
+    body.replaceChildren(mount);
 }
-async function buildOfflineFrameBody(t, e, n, a) {
-    const o = await window.TalmudOfflineManager.getCachedText(t, e, n);
-    return o
-        ? window.TalmudOfflineManager.buildOfflineHTML(o)
-        : `\n        <div style="padding:20px;font-family:sans-serif;text-align:center;">\n          <div style="font-size:32px;margin-bottom:12px;">📵</div>\n          <h3 style="color:#ef4444;margin-bottom:8px;">Not Available Offline</h3>\n          <p style="color:#555;font-size:14px;margin-bottom:16px;">"${a}" for ${e} ${n} hasn't been downloaded yet.</p>\n          <button class="offline-open-panel-btn" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;">Open Offline Manager to Download</button>\n          <br><br>\n          <button class="offline-switch-online-btn" style="color:#64748b;background:none;border:none;cursor:pointer;font-size:12px;text-decoration:underline;">Switch to Online Mode</button>\n        </div>`;
+function navigateOnlineFrame(frameId, direction) {
+    const frame = document.getElementById(frameId);
+    if (!frame) return;
+    const { sefariaName, mesechta, commentary, daf } = frame.dataset;
+    const target = computeAdjacentDaf(daf, direction);
+    if (parseInt(target, 10) < 2) return;
+    frame.dataset.daf = target;
+    frame.querySelector(".offline-frame-title").textContent = `📖 ${commentary} — ${mesechta} ${target}`;
+    frame.querySelector(".offline-frame-body iframe").src = sefariaFrameUrl(sefariaName, mesechta, target, commentary);
 }
-async function navigateOfflineFrame(t, e) {
-    const n = $("#" + t),
-        a = n.attr("data-sefaria-name"),
-        o = n.attr("data-mesechta"),
-        i = n.attr("data-commentary"),
-        r = computeAdjacentDaf(n.attr("data-daf"), e);
-    if (parseInt(r, 10) < 2) return;
-    n.attr("data-daf", r), n.find(".offline-frame-title").text(`📖 ${i} [OFFLINE] — ${o} ${r}`);
-    const s = await buildOfflineFrameBody(a, o, r, i);
-    n.find(".offline-frame-body").html(s);
+async function buildOfflineFrameBody(sefariaName, tractate, daf, commentary) {
+    let cached;
+    try {
+        cached = await window.TalmudOfflineManager.getCachedText(sefariaName, tractate, daf);
+    } catch (error) {
+        console.warn("[Talmud] Cache lookup failed:", error);
+    }
+    if (cached) return window.TalmudOfflineManager.renderOfflineText(cached);
+
+    const panel = document.createElement("div");
+    panel.style.cssText = "padding:20px;font-family:sans-serif;text-align:center;";
+    const icon = document.createElement("div");
+    icon.style.cssText = "font-size:32px;margin-bottom:12px;";
+    icon.textContent = "📵";
+    const title = document.createElement("h3");
+    title.style.cssText = "color:#ef4444;margin-bottom:8px;";
+    title.textContent = "Not Available Offline";
+    const message = document.createElement("p");
+    message.style.cssText = "color:#555;font-size:14px;margin-bottom:16px;";
+    message.textContent = `"${commentary}" for ${tractate} ${daf} hasn't been downloaded yet.`;
+    const download = document.createElement("button");
+    download.className = "offline-open-panel-btn";
+    download.style.cssText = "background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px;";
+    download.textContent = "Open Offline Manager to Download";
+    const online = document.createElement("button");
+    online.className = "offline-switch-online-btn";
+    online.style.cssText = "color:#64748b;background:none;border:none;cursor:pointer;font-size:12px;text-decoration:underline;";
+    online.textContent = "Switch to Online Mode";
+    panel.append(icon, title, message, download, document.createElement("br"), document.createElement("br"), online);
+    return panel;
+}
+const offlineFrameRequests = new WeakMap();
+async function navigateOfflineFrame(frameId, direction) {
+    const frame = document.getElementById(frameId);
+    if (!frame) return;
+    const { sefariaName, mesechta, commentary, daf } = frame.dataset;
+    const target = computeAdjacentDaf(daf, direction);
+    if (parseInt(target, 10) < 2) return;
+    const request = {};
+    offlineFrameRequests.set(frame, request);
+    frame.dataset.daf = target;
+    frame.querySelector(".offline-frame-title").textContent = `📖 ${commentary} [OFFLINE] — ${mesechta} ${target}`;
+    const body = await buildOfflineFrameBody(sefariaName, mesechta, target, commentary);
+    if (offlineFrameRequests.get(frame) === request && frame.classList.contains("offline")) {
+        frame.querySelector(".offline-frame-body").replaceChildren(body);
+    }
 }
 function setupOfflineFrameNav(t) {
     const e = $("#" + t);
@@ -825,19 +857,36 @@ async function handleMefarshimChange() {
     const s = e.attr("SefariaName"),
         l = -1 !== a ? s.substring(a) : "";
     if (window.TalmudOfflineManager && window.TalmudOfflineManager.isOfflineMode()) {
-        const n = s,
-            a = o,
-            i = e.text(),
-            l = parseInt($("#cpMstr_ddlMesechtas option:selected").attr("pages")) || 60,
-            c = `offlineFrame${frameCounter}`,
-            d = `\n        <div class="resize-drag offline" id="${c}" name="${i} [OFFLINE]"\n             data-sefaria-name="${n}" data-mesechta="${a}" data-daf="${r}"\n             data-total-pages="${l}" data-commentary="${i}"\n             style="display:block;width:520px;height:600px;background:#fff;border:2px solid #3b82f6;border-radius:10px;overflow:hidden;">\n          <div class="offline-frame-header" style="display:flex;align-items:center;gap:4px;background:#0f172a;padding:6px 8px;box-sizing:border-box;">\n            <button class="offline-prev-btn" title="Previous page" style="flex-shrink:0;background:#1e293b;color:#93c5fd;border:1px solid #334155;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">◀</button>\n            <button class="offline-next-btn" title="Next page" style="flex-shrink:0;background:#1e293b;color:#93c5fd;border:1px solid #334155;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">▶</button>\n            <span class="offline-frame-title" style="flex:1;min-width:0;color:#93c5fd;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;">\n              📖 ${i} [OFFLINE] — ${a} ${r}\n            </span>\n            <button class="locked-button" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">lock</button>\n            <button class="maximized-button" data-icon="1" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">⤢</button>\n            <button class="minimizedButtonS" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">—</button>\n            <button class="close-button" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">✕</button>\n          </div>\n          <div class="offline-frame-body" style="overflow-y:auto;height:calc(100% - 44px);box-sizing:border-box;">\n            ${await buildOfflineFrameBody(n, a, r, i)}\n          </div>\n        </div>`;
-        return (
-            $("body").append(d),
-            setupFrameListeners(c, t.offset()),
-            setupOfflineFrameNav(c),
-            frameCounter++,
-            void t.val("0").blur()
-        );
+        const commentary = e.text();
+        const frameId = `offlineFrame${frameCounter++}`;
+        const position = t.offset();
+        const totalPages = parseInt($("#cpMstr_ddlMesechtas option:selected").attr("pages"), 10) || 60;
+        t.val("0").blur();
+        const body = await buildOfflineFrameBody(s, o, r, commentary);
+        const frame = $(`
+        <div class="resize-drag offline" style="display:flex;flex-direction:column;width:520px;max-width:calc(100vw - 32px);height:600px;left:clamp(0px, calc(100vw - 552px), 270px);z-index:100;padding:0;background:#fff;color:#111;border:2px solid #3b82f6;border-radius:10px;overflow:hidden;">
+          <div class="offline-frame-header" style="display:flex;flex-shrink:0;align-items:center;gap:4px;background:#0f172a;padding:6px 8px;box-sizing:border-box;">
+            <button class="offline-prev-btn" title="Previous page" style="flex-shrink:0;background:#1e293b;color:#93c5fd;border:1px solid #334155;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">◀</button>
+            <button class="offline-next-btn" title="Next page" style="flex-shrink:0;background:#1e293b;color:#93c5fd;border:1px solid #334155;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;">▶</button>
+            <span class="offline-frame-title" style="flex:1;min-width:0;color:#93c5fd;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;"></span>
+            <button class="locked-button" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">lock</button>
+            <button class="maximized-button" data-icon="1" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">⤢</button>
+            <button class="minimizedButtonS" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">—</button>
+            <button class="close-button" style="flex-shrink:0;color:#93c5fd;background:none;border:1px solid #334155;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px;">✕</button>
+          </div>
+          <div class="offline-frame-body" style="flex:1;min-height:0;overflow-y:auto;box-sizing:border-box;"></div>
+        </div>`);
+        frame.attr({ id: frameId, name: `${commentary} [OFFLINE]` });
+        Object.assign(frame[0].dataset, {
+            sefariaName: s, mesechta: o, daf: r, commentary,
+            totalPages: String(totalPages),
+        });
+        frame.find(".offline-frame-title").text(`📖 ${commentary} [OFFLINE] — ${o} ${r}`);
+        frame.find(".offline-frame-body")[0].append(body);
+        $("body").append(frame);
+        setupFrameListeners(frameId, position);
+        setupOfflineFrameNav(frameId);
+        return;
     }
     if ($("#newWindow").is(":checked")) {
         let t = `https://www.sefaria.org/${i}.${r}${l}?lang=he`;
@@ -1276,9 +1325,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 $("#topBar").toggleClass("sticky");
             });
         const n = document.getElementById("cancelButton");
-        function a(t) {
-            $("body").css("overflow", "hidden"), $("#lightbox-content").empty().append(window.safeFragment(t)), $("#lightbox").show();
-        }
         function o() {
             $("#lightbox").hide(), $("body").css("overflow", "");
         }
@@ -1467,196 +1513,90 @@ document.addEventListener("DOMContentLoaded", function () {
             $(document).ready(function () {
                 $("#lightbox-close").on("click", o), $("#lightbox-overlay").on("click", o);
             }),
-document.getElementById("lookupBtn").addEventListener("click", function () {
-  const word = document.getElementById("wordInput").value.trim();
-  if (!word) return;
-
-  fetch(`https://www.sefaria.org/api/words/${encodeURIComponent(word)}`)
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    })
-    .then((entries) => {
-      if (!Array.isArray(entries) || entries.length === 0) {
-        showLightbox("No definition found.");
-        return;
-      }
-
-      // Group by headword → lexicon
-      const grouped = {};
-
-      entries.forEach((entry) => {
-        const headword = entry.headword || "—";
-        const lexicon = entry.parent_lexicon || "Unknown Lexicon";
-
-        if (!grouped[headword]) {
-          grouped[headword] = {
-            transliteration: entry.transliteration || "",
-            pronunciation: entry.pronunciation || "",
-            lexicons: {},
-          };
-        }
-
-        if (!grouped[headword].transliteration && entry.transliteration) {
-          grouped[headword].transliteration = entry.transliteration;
-        }
-        if (!grouped[headword].pronunciation && entry.pronunciation) {
-          grouped[headword].pronunciation = entry.pronunciation;
-        }
-
-        if (!grouped[headword].lexicons[lexicon]) {
-          grouped[headword].lexicons[lexicon] = [];
-        }
-
-        const morphology = entry.content?.morphology || "";
-        const senses = entry.content?.senses || [];
-
-        grouped[headword].lexicons[lexicon].push({
-          morphology,
-          senses,
-        });
-      });
-
-      // Recursive sense renderer (keeps Sefaria’s HTML)
-      function renderSenses(senses, depth = 0) {
-        if (!Array.isArray(senses) || senses.length === 0) return "";
-        let html = "";
-        senses.forEach((sense) => {
-          if (sense.definition) {
-            html += `<div style="margin-left:${depth * 14}px; margin-bottom:4px;">${sense.definition}</div>`;
-          }
-          if (sense.senses) {
-            html += renderSenses(sense.senses, depth + 1);
-          }
-        });
-        return html;
-      }
-
-      let html = "";
-      for (const headword in grouped) {
-        const data = grouped[headword];
-
-        html += `<h2 style="margin-top:1.2em; margin-bottom:0.3em;">${headword}</h2>`;
-
-        if (data.transliteration) {
-          html += `<p style="margin:2px 0;"><i>Transliteration</i>: ${data.transliteration}</p>`;
-        }
-        if (data.pronunciation) {
-          html += `<p style="margin:2px 0;"><i>Pronunciation</i>: ${data.pronunciation}</p>`;
-        }
-
-        for (const lexiconName in data.lexicons) {
-          html += `<p style="margin:10px 0 4px;"><b>From ${lexiconName}:</b></p>`;
-
-          data.lexicons[lexiconName].forEach((item) => {
-            if (item.morphology) {
-              html += `<div style="color:#555; font-size:0.92em; margin-bottom:4px;">${item.morphology}</div>`;
-            }
-            html += renderSenses(item.senses);
-          });
-        }
-      }
-
-      showLightbox(html);
-    })
-    .catch((err) => {
-      console.error("[Dictionary] Sefaria lookup failed:", err);
-      showLightbox("Error fetching translation. Please try again.");
-    });
-});
-
-// ---------- Safe lightbox helper (no dependency on window.safeFragment) ----------
-function showLightbox(content) {
-  const $lightbox = $("#lightbox");
-  const $content = $("#lightbox-content");
-
-  if (!$lightbox.length || !$content.length) {
-    console.warn("Lightbox elements (#lightbox / #lightbox-content) not found");
-    alert(typeof content === "string" ? content.replace(/<[^>]+>/g, " ").slice(0, 300) : "Results received");
-    return;
-  }
-
-  $("body").css("overflow", "hidden");
-  $content.empty();
-
-  // Create a temporary container, strip any <script> tags, then move the nodes
-  const temp = document.createElement("div");
-  temp.innerHTML = content;
-
-  // Remove scripts for basic safety
-  temp.querySelectorAll("script").forEach((el) => el.remove());
-
-  // Move the cleaned nodes into the lightbox
-  while (temp.firstChild) {
-    $content[0].appendChild(temp.firstChild);
-  }
-
-  $lightbox.show();
-}
-
-// ---------- Safe lightbox helper (no dependency on window.safeFragment) ----------
-function showLightbox(content) {
-  const $lightbox = $("#lightbox");
-  const $content = $("#lightbox-content");
-
-  if (!$lightbox.length || !$content.length) {
-    console.warn("Lightbox elements (#lightbox / #lightbox-content) not found");
-    alert(typeof content === "string" ? content.replace(/<[^>]+>/g, " ").slice(0, 300) : "Results received");
-    return;
-  }
-
-  $("body").css("overflow", "hidden");
-  $content.empty();
-
-  // Create a temporary container, strip any <script> tags, then move the nodes
-  const temp = document.createElement("div");
-  temp.innerHTML = content;
-
-  // Remove scripts for basic safety
-  temp.querySelectorAll("script").forEach((el) => el.remove());
-
-  // Move the cleaned nodes into the lightbox
-  while (temp.firstChild) {
-    $content[0].appendChild(temp.firstChild);
-  }
-
-  $lightbox.show();
-}
-
-// ---------- Lightbox helper (works even if original `a` is out of scope) ----------
-function showLightbox(content) {
-  // Prefer the original helper if it exists
-  if (typeof a === "function") {
-    a(content);
-    return;
-  }
-
-  // Fallback implementation
-  const $lightbox = $("#lightbox");
-  const $content = $("#lightbox-content");
-
-  if ($lightbox.length && $content.length) {
-    $("body").css("overflow", "hidden");
-    $content.empty();
-
-    if (window.safeFragment) {
-      $content.append(window.safeFragment(content));
-    } else {
-      // last-resort: insert as HTML (your original code already trusted the response)
-      $content.html(content);
-    }
-
-    $lightbox.show();
-  } else {
-    // Absolute last resort – at least the user sees something
-    console.warn("Lightbox elements not found – showing alert instead");
-    alert(typeof content === "string" ? content.replace(/<[^>]+>/g, " ") : "Results received");
-  }
-}
+            document.getElementById("lookupBtn").addEventListener("click", lookupDictionary),
             document.getElementById("toggleKeyboardBtn").addEventListener("click", function () {
                 i("#wordInput");
             });
     });
+async function lookupDictionary() {
+    const word = document.getElementById("wordInput").value.trim();
+    if (!word) return;
+    try {
+        const response = await fetch(`https://www.sefaria.org/api/words/${encodeURIComponent(word)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const entries = await response.json();
+        showDictionaryLightbox(Array.isArray(entries) && entries.length
+            ? renderDictionaryEntries(entries) : "No definition found.");
+    } catch (error) {
+        console.error("[Dictionary] Sefaria lookup failed:", error);
+        showDictionaryLightbox("Error fetching translation. Please try again.");
+    }
+}
+
+function renderDictionaryEntries(entries) {
+    const grouped = new Map();
+    const fragment = document.createDocumentFragment();
+    const string = (value) => typeof value === "string" ? value : "";
+    const element = (tag, text, style) => {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (style) node.style.cssText = style;
+        return node;
+    };
+    for (const entry of entries) {
+        if (!entry || typeof entry !== "object") continue;
+        const headword = string(entry.headword) || "—";
+        const lexicon = string(entry.parent_lexicon) || "Unknown Lexicon";
+        if (!grouped.has(headword)) grouped.set(headword, { lexicons: new Map() });
+        const group = grouped.get(headword);
+        group.transliteration ||= string(entry.transliteration);
+        group.pronunciation ||= string(entry.pronunciation);
+        if (!group.lexicons.has(lexicon)) group.lexicons.set(lexicon, []);
+        group.lexicons.get(lexicon).push(entry.content);
+    }
+    function appendSenses(senses, depth = 0) {
+        if (!Array.isArray(senses)) return;
+        for (const sense of senses) {
+            const definition = string(sense?.definition);
+            if (definition) {
+                const node = element("div", null, `margin-left:${depth * 14}px;margin-bottom:4px;`);
+                node.append(window.safeFragment(definition));
+                fragment.append(node);
+            }
+            appendSenses(sense?.senses, depth + 1);
+        }
+    }
+    for (const [headword, group] of grouped) {
+        fragment.append(element("h2", headword, "margin-top:1.2em;margin-bottom:0.3em;"));
+        for (const [label, text] of [["Transliteration", group.transliteration], ["Pronunciation", group.pronunciation]]) {
+            if (!text) continue;
+            const line = element("p", null, "margin:2px 0;");
+            line.append(element("i", label), `: ${text}`);
+            fragment.append(line);
+        }
+        for (const [lexicon, items] of group.lexicons) {
+            const line = element("p", null, "margin:10px 0 4px;");
+            line.append(element("b", `From ${lexicon}:`));
+            fragment.append(line);
+            for (const item of items) {
+                const morphology = string(item?.morphology);
+                if (morphology) fragment.append(element("div", morphology, "color:#555;font-size:0.92em;margin-bottom:4px;"));
+                appendSenses(item?.senses);
+            }
+        }
+    }
+    return fragment.hasChildNodes() ? fragment : "No definition found.";
+}
+
+function showDictionaryLightbox(content) {
+    const lightbox = document.getElementById("lightbox");
+    const body = document.getElementById("lightbox-content");
+    if (!lightbox || !body) return;
+    body.replaceChildren(content); // Strings become text nodes; formatted definitions are rebuilt above.
+    document.body.style.overflow = "hidden";
+    $(lightbox).show();
+}
+
 const HEBREW_NUMBERS = {
     1: "א",
     2: "ב",

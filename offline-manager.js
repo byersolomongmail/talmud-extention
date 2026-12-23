@@ -306,22 +306,12 @@ async function clearCache() {
         transaction.onerror = () => n(transaction.error);
     });
 }
-function buildOfflineHTML(e) {
-    if (!e) return '<div class="offline-error">Text not cached. Please download while online.</div>';
-    function t(e) {
-        return e ? ("string" == typeof e ? [e] : Array.isArray(e) ? e.flat(1 / 0) : []) : [];
-    }
-    const n = t(e.he),
-        o = t(e.text);
-    let r = `<div class="offline-viewer" dir="rtl">\n    <div class="offline-title">${e.ref || e.title || ""}</div>`;
-    const a = Math.max(n.length, o.length);
-    if (0 === a) return r + '<div class="offline-segment">No text available for this selection.</div></div>';
-    for (let e = 0; e < a; e++)
-        (r += '<div class="offline-segment">'),
-            n[e] && "" !== n[e].trim() && (r += `<div class="he-text" dir="rtl">${n[e]}</div>`),
-            o[e] && "" !== o[e].trim() && (r += `<div class="en-text" dir="ltr">${o[e]}</div>`),
-            (r += "</div>");
-    return (r += "</div>"), r;
+function renderOfflineText(data) {
+    return window.renderCachedSefariaText(data, {
+        classes: { view: "offline-viewer", title: "offline-title", row: "offline-segment", hebrew: "he-text", english: "en-text" },
+        title: data.ref || data.title,
+        emptyMessage: "No text available for this selection.",
+    });
 }
 window.TalmudOfflineManager = {
     isOfflineMode: isOfflineMode,
@@ -332,7 +322,7 @@ window.TalmudOfflineManager = {
     isCached: isCached,
     getStorageStats: getStorageStats,
     clearCache: clearCache,
-    buildOfflineHTML: buildOfflineHTML,
+    renderOfflineText: renderOfflineText,
     downloadAndCacheText: downloadAndCacheText,
     cacheKey: cacheKey,
     buildSefariaRef: buildSefariaRef,
